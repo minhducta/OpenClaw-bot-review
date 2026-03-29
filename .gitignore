@@ -6,3 +6,5 @@ next-env.d.ts
 .DS_Store
 /.openclaw
 /public/assets/pixel-office/*.mp3
+.env
+.env.local

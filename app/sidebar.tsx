@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useI18n, LanguageSwitcher } from "@/lib/i18n";
 import { ThemeSwitcher } from "@/lib/theme";
 
@@ -226,7 +226,14 @@ const NAV_ITEMS: { group: string; items: { href: string; icon: NavIconName; labe
 
 export function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { t } = useI18n();
+
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/login");
+    router.refresh();
+  };
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileAgentCount, setMobileAgentCount] = useState<number | null>(null);
@@ -588,6 +595,16 @@ export function Sidebar() {
                   </div>
                 </div>
               </nav>
+              {/* Logout button - mobile */}
+              <div className="p-3 border-t border-[var(--border)]">
+                <button
+                  onClick={handleLogout}
+                  className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-red-500 hover:bg-red-500/10 transition-colors"
+                >
+                  <span>🚪</span>
+                  <span>Sign out</span>
+                </button>
+              </div>
             </aside>
           </div>
         )}
@@ -771,6 +788,25 @@ export function Sidebar() {
             )}
           </div>
         </nav>
+
+        {/* Logout button - desktop */}
+        <div className="border-t border-[var(--border)]" style={{ padding: collapsed ? "12px 8px" : "12px 12px" }}>
+          <button
+            onClick={handleLogout}
+            title={collapsed ? "Sign out" : undefined}
+            className="w-full flex items-center rounded-lg text-sm text-red-500 hover:bg-red-500/10 transition-colors"
+            style={{
+              padding: collapsed ? "8px 0" : "8px 12px",
+              justifyContent: collapsed ? "center" : "flex-start",
+              gap: collapsed ? 0 : 10,
+            }}
+          >
+            <span className="inline-flex h-8 w-8 items-center justify-center border border-red-500/30 bg-red-500/10" style={{ borderRadius: 0 }}>
+              🚪
+            </span>
+            {!collapsed && <span>Sign out</span>}
+          </button>
+        </div>
       </aside>
 
       {/* Spacer */}
